@@ -51,7 +51,7 @@ def main() -> bool:
         clear_screen()
 
         command_run = [
-            "build\Debug\cppjrpg.exe",
+            "build\cppjrpg.exe",
         ]
         print(f"Executing: {' '.join(command_run)}")
         is_success = subprocess.run(command_run, check=True).returncode == 0

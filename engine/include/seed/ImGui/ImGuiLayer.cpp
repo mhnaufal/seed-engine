@@ -36,7 +36,7 @@ namespace seed
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-        io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+        // io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 
         ImGuiStyle& style = ImGui::GetStyle();
         if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
@@ -137,15 +137,9 @@ namespace seed
 
             const auto handle_window = static_cast<SDL_Window*>(app.GetWindow().GetNativeWindow());
             const auto handle_gpu_device = std::dynamic_pointer_cast<SDL_GPUContext>(
-                    app.GetWindow().GetGraphicContext())->
-                GetDevice();
-            // handle_command_buffer = std::dynamic_pointer_cast<SDL_GPUContext>(
-            //         app.GetWindow().GetGraphicContext())->
-            //     GetCommandBuffer();
+                    app.GetWindow().GetGraphicContext())->GetDevice();
             auto handle_swapchain_texture = std::dynamic_pointer_cast<SDL_GPUContext>(
-                    app.GetWindow().GetGraphicContext())->
-                GetSwapchainTexture();
-            // SDL_GPUTexture* handle_swapchain_texture{};
+                    app.GetWindow().GetGraphicContext())->GetSwapchainTexture();
 
             handle_command_buffer = SDL_AcquireGPUCommandBuffer(handle_gpu_device);
             SDL_WaitAndAcquireGPUSwapchainTexture(handle_command_buffer, handle_window, &handle_swapchain_texture,
@@ -157,14 +151,15 @@ namespace seed
                 SDL_GPUColorTargetInfo target_info = {};
                 target_info.texture = handle_swapchain_texture;
                 target_info.clear_color = SDL_FColor{1.0f, 1.0f, 1.0f, 0.0f}; // WHITE
-                target_info.load_op = SDL_GPU_LOADOP_CLEAR;
+                target_info.load_op = SDL_GPU_LOADOP_LOAD;
                 target_info.store_op = SDL_GPU_STOREOP_STORE;
 
-                SDL_GPURenderPass* render_pass =
-                    SDL_BeginGPURenderPass(handle_command_buffer, &target_info, 1, nullptr);
-                // SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(handle_command_buffer, nullptr, 1, nullptr);
+                SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(handle_command_buffer, &target_info, 1, nullptr);
                 ImGui_ImplSDLGPU3_RenderDrawData(draw_data, handle_command_buffer, render_pass);
                 SDL_EndGPURenderPass(render_pass);
+            } else if (is_minimized == true)
+            {
+                SDL_CancelGPUCommandBuffer(handle_command_buffer);
             }
         }
 

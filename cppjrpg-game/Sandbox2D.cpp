@@ -6,7 +6,7 @@
 
 Sandbox2D::Sandbox2D()
     : seed::Layer("Sandbox2D")
-    , m_camera_controller(1280.0f / 768.0f, true)
+    , m_camera_controller(1080.0f / 720.0f, true)
 {
 }
 

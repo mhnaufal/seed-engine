@@ -51,6 +51,11 @@ namespace seed
 
     auto SDL_GPUContext::SwapBuffers() -> void
     {
+        // TODO: TEMP
+    }
+
+    auto SDL_GPUContext::BeginFrame() -> void
+    {
         SEED_PROFILE_FUNCTION();
 
         m_command_buffer = SDL_AcquireGPUCommandBuffer(m_gpu_device);
@@ -60,20 +65,27 @@ namespace seed
             return;
         }
 
-        // TODO: kalau minimize jangan call ini
-        bool is_success = SDL_WaitAndAcquireGPUSwapchainTexture(
-            m_command_buffer,
-            m_window_handle,
-            &m_gpu_swapchain_texture,
-            nullptr,
-            nullptr);
-        if (!is_success || m_gpu_swapchain_texture == nullptr)
-        {
-            SEED_LOG_ERROR("Failed to Acquire GPU Swapchain"); // TODO haruse pas di minimize function ini ga kepanggil
-            return;
-        }
+        SDL_WindowFlags flags = SDL_GetWindowFlags(m_window_handle);
 
-        // TODO: TEMP
+        if (!(flags & SDL_WINDOW_MINIMIZED))
+        {
+            bool is_success = SDL_WaitAndAcquireGPUSwapchainTexture(
+                m_command_buffer,
+                m_window_handle,
+                &m_gpu_swapchain_texture,
+                nullptr,
+                nullptr);
+            if (!is_success || m_gpu_swapchain_texture == nullptr)
+            {
+                SEED_LOG_ERROR("Failed to Acquire GPU Swapchain");
+            }
+        }
+    }
+
+    auto SDL_GPUContext::EndFrame() -> void
+    {
+        SEED_PROFILE_FUNCTION();
+
         if (m_gpu_swapchain_texture != nullptr)
         {
             SDL_GPUColorTargetInfo color_target_info{};
@@ -89,12 +101,15 @@ namespace seed
             SDL_EndGPURenderPass(render_pass);
         }
 
-        is_success &= SDL_SubmitGPUCommandBuffer(m_command_buffer);
+        bool is_success = SDL_SubmitGPUCommandBuffer(m_command_buffer);
         if (!is_success)
         {
             SEED_LOG_ERROR("Failed to Submit Command Buffer!");
             return;
         }
+
+        m_command_buffer = nullptr;
+        m_gpu_swapchain_texture = nullptr;
     }
 
     auto SDL_GPUContext::InitPhysicalDevice() -> bool

@@ -10,8 +10,8 @@ namespace seed
     class GraphicsContext;
 
     constexpr auto WINDOW_NAME = "Seed Engine";
-    constexpr unsigned int WINDOW_WIDTH = 1280;
-    constexpr unsigned int WINDOW_HEIGHT = 768;
+    constexpr unsigned int WINDOW_WIDTH = 1080;
+    constexpr unsigned int WINDOW_HEIGHT = 720;
 
     struct WindowProps
     {

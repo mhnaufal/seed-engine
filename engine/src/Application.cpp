@@ -2,6 +2,7 @@
 
 #include <Application.h>
 #include <Core/Definitions.h>
+#include <GraphicsContext.h>
 #include <imgui.h>
 #include <ImGui/ImGuiLayer.h>
 #include <Layer.h>
@@ -65,43 +66,54 @@ namespace seed
 
             //* Handle Delta time & FPS
             // TODO: add constant when doing movement multiplied with delta time
-            const auto current_time = static_cast<float>(SDL_GetTicksNS()) / 100000.0f;
+            const auto current_time = SDL_GetTicksNS();
 
             if (!m_is_minimized)
             {
                 SEED_PROFILE_SCOPE("LayerStack OnUpdate");
-                for (const auto& layer : m_layer_stack)
-                {
-                    layer->OnUpdate(m_delta_timestep);
-                }
 
-                m_window->OnUpdate();
-
-                ImGuiLayer::Begin();
-                for (Layer* layer : m_layer_stack)
+                if (!m_is_minimized)
                 {
-                    SEED_PROFILE_SCOPE("LayerStack OnImGuiRender & Window Update");
-                    layer->OnImGuiRender(m_fps);
+                    const auto& graphic_context = m_window->GetGraphicContext();
+                    graphic_context->BeginFrame();
+
+                    for (const auto& layer : m_layer_stack)
+                    {
+                        layer->OnUpdate(m_delta_timestep);
+                    }
+
+                    ImGuiLayer::Begin();
+                    for (Layer* layer : m_layer_stack)
+                    {
+                        SEED_PROFILE_SCOPE("LayerStack OnImGuiRender & Window Update");
+                        layer->OnImGuiRender(m_fps);
+                    }
+                    m_window->OnUpdate();
+
+                    ImGuiLayer::End();
+
+                    graphic_context->EndFrame();
                 }
-                ImGuiLayer::End();
             }
 
             //* Handle Delta time & FPS
-            // TODO: add constant when doing movement multiplied with delta time
-            m_delta_timestep = current_time - m_last_frame_time;
+            m_delta_timestep = static_cast<float>(current_time - m_last_frame_time) / 1e9f;
             m_last_frame_time = current_time;
             if (m_delta_timestep.GetMilliSeconds() > 0.0f)
             {
                 m_fps = 1.0f / static_cast<float>(m_delta_timestep);
             }
-            if (m_delta_timestep < TARGET_FRAME_TIME)
-            {
-                m_time_to_wait = TARGET_FRAME_TIME - m_delta_timestep;
-            }
-            if (m_time_to_wait > 0.0f)
-            {
-                // SDL_DelayPrecise(static_cast<Uint64>(m_time_to_wait));
-            }
+
+            // /*
+            // if (m_delta_timestep < TARGET_FRAME_TIME)
+            // {
+            //     m_time_to_wait = TARGET_FRAME_TIME - m_delta_timestep;
+            // }
+            // if (m_time_to_wait > 0.0f)
+            // {
+            //     // SDL_DelayPrecise(static_cast<Uint64>(m_time_to_wait));
+            // }
+            // */
         }
     }
 

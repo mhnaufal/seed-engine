@@ -179,3 +179,5 @@ CTestTestfile.cmake
 _deps
 
 **/generators/**
+
+**/.cache/**

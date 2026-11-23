@@ -15,6 +15,8 @@ namespace seed
 
         auto Init() -> void override;
         auto SwapBuffers() -> void override;
+        auto BeginFrame() -> void override;
+        auto EndFrame() -> void override;
         auto Shutdown() -> void override;
 
         [[nodiscard]] auto GetDevice() const -> SDL_GPUDevice* { return m_gpu_device; };

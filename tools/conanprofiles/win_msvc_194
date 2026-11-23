@@ -4,5 +4,8 @@ os=Windows
 arch=x86_64
 compiler=msvc
 compiler.runtime=static
-compiler.version=193
+compiler.version=194
 compiler.cppstd=20
+
+[conf]
+tools.cmake.cmaketoolchain:generator=Ninja

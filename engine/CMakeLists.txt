@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.28)
 
 project(
         seed
-        VERSION 1.0.0
+        VERSION 1.0.1
         DESCRIPTION "Seed Engine"
         LANGUAGES C CXX
 )
@@ -17,12 +17,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE CACHE BOOL "" FORCE)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_COLOR_DIAGNOSTICS ON)
 set(CMAKE_ERROR_DEPRECATED TRUE)
-if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-    set(CMAKE_BUILD_TYPE Debug)
-elseif (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-    set(CMAKE_BUILD_TYPE RelWIthDebInfo)
-endif ()
-
+# set(CMAKE_CXX_COMPILER_LAUNCHER sccache)
 
 set(SOURCE_FILES
         src/Logger.cpp
@@ -163,14 +158,27 @@ target_include_directories(
         ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/imgui/backends
 )
 
+target_precompile_headers(${PROJECT_NAME} PRIVATE
+    <vector> <string> <memory> <functional> <filesystem>
+)
+#     <spdlog/spdlog.h> <glm/glm.hpp> <SDL3/SDL.h> <imgui.h>)
+
 if (MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE
             /W4 /permissive- /std:c++20 /EHsc
-            $<$<CONFIG:Debug>:/Od /Zi /RTCs /RTCu /RTC1 /Z7>
-            $<$<CONFIG:RelWithDebInfo>:/O2 /Zi /Gy /Gw /OPT:REF /OPT:ICF>
-            $<$<CONFIG:Release>:/O2 /Gy /Gw /OPT:REF /OPT:ICF>
+            $<$<CONFIG:Debug>:/Od /Zi /RTCs /RTCu /RTC1>
+            $<$<CONFIG:RelWithDebInfo>:/O2 /Zi /Gy /Gw>
+            $<$<CONFIG:Release>:/O2 /Gy /Gw>
     )
-    target_link_options(${PROJECT_NAME} PRIVATE /GL /LTCG)
+
+    target_link_options(${PROJECT_NAME} PRIVATE
+            $<$<CONFIG:Debug>:/OPT:REF /OPT:ICF /INCREMENTAL /DEBUG:FASTLINK>
+            $<$<CONFIG:RelWithDebInfo>:/GL /LTCG /OPT:REF /OPT:ICF>
+            $<$<CONFIG:Release>:/GL /LTCG /OPT:REF /OPT:ICF>
+    )
+
+    set_property(TARGET ${PROJECT_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+    set_property(TARGET ${PROJECT_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON)
 elseif (CMAKE_GNU_COMPILER_ID)
     target_compile_options(${PROJECT_NAME} PRIVATE
             -Wextra -Wall -Wpedantic
