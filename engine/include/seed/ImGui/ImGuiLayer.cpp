@@ -1,3 +1,5 @@
+#include <SDL3/SDL_gpu.h>
+#include <memory>
 #define IMGUI_IMPL_OPENGL_LOADER_CUSTOM
 
 #include <Application.h>
@@ -36,14 +38,6 @@ namespace seed
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-        // io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
-
-        ImGuiStyle& style = ImGui::GetStyle();
-        if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
-        {
-            style.WindowRounding = 0.0f;
-            style.Colors[ImGuiCol_WindowBg].w = 1.0f;
-        }
 
         const auto& app = Application::Get();
 
@@ -135,16 +129,11 @@ namespace seed
             const auto draw_data = ImGui::GetDrawData();
             const bool is_minimized = (draw_data->DisplaySize.x <= 0.0f || draw_data->DisplaySize.y <= 0.0f);
 
-            const auto handle_window = static_cast<SDL_Window*>(app.GetWindow().GetNativeWindow());
-            const auto handle_gpu_device = std::dynamic_pointer_cast<SDL_GPUContext>(
-                    app.GetWindow().GetGraphicContext())->GetDevice();
-            auto handle_swapchain_texture = std::dynamic_pointer_cast<SDL_GPUContext>(
-                    app.GetWindow().GetGraphicContext())->GetSwapchainTexture();
+            const auto context = std::dynamic_pointer_cast<SDL_GPUContext>(app.GetWindow().GetGraphicContext());
+            handle_command_buffer = context->GetCommandBuffer();
+            SDL_GPUTexture* handle_swapchain_texture = context->GetSwapchainTexture();
 
-            handle_command_buffer = SDL_AcquireGPUCommandBuffer(handle_gpu_device);
-            SDL_WaitAndAcquireGPUSwapchainTexture(handle_command_buffer, handle_window, &handle_swapchain_texture,
-                                                  nullptr, nullptr);
-            if (handle_swapchain_texture != nullptr && !is_minimized)
+            if (handle_command_buffer && handle_swapchain_texture && !is_minimized)
             {
                 ImGui_ImplSDLGPU3_PrepareDrawData(draw_data, handle_command_buffer);
 
@@ -157,9 +146,6 @@ namespace seed
                 SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(handle_command_buffer, &target_info, 1, nullptr);
                 ImGui_ImplSDLGPU3_RenderDrawData(draw_data, handle_command_buffer, render_pass);
                 SDL_EndGPURenderPass(render_pass);
-            } else if (is_minimized == true)
-            {
-                SDL_CancelGPUCommandBuffer(handle_command_buffer);
             }
         }
 
@@ -180,8 +166,6 @@ namespace seed
                 ImGui::RenderPlatformWindowsDefault();
             }
         }
-
-        SDL_SubmitGPUCommandBuffer(handle_command_buffer);
     }
 
     auto ImGuiLayer::OnImGuiRender(const float fps) -> void

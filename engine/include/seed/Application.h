@@ -4,6 +4,7 @@
 #include "Event/ApplicationEvent.h"
 #include "Event/Event.h"
 #include "LayerStack.h"
+#include <SDL3/SDL_stdinc.h>
 
 #include <memory>
 
@@ -50,7 +51,7 @@ namespace seed
         LayerStack m_layer_stack{};
 
         Timestep m_delta_timestep{};
-        float m_last_frame_time = 0.0f;
+        Uint64 m_last_frame_time{};
         float m_fps = 0.0f;
         float m_time_to_wait = 0.0f;
     };

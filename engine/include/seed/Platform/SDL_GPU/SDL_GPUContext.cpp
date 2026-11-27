@@ -1,4 +1,3 @@
-#include <iostream>
 #include <SDL_GPUContext.h>
 #include <Debug/Instrumentor.h>
 
@@ -51,7 +50,6 @@ namespace seed
 
     auto SDL_GPUContext::SwapBuffers() -> void
     {
-        // TODO: TEMP
     }
 
     auto SDL_GPUContext::BeginFrame() -> void
@@ -75,16 +73,11 @@ namespace seed
                 &m_gpu_swapchain_texture,
                 nullptr,
                 nullptr);
-            if (!is_success || m_gpu_swapchain_texture == nullptr)
+            if (!is_success)
             {
                 SEED_LOG_ERROR("Failed to Acquire GPU Swapchain");
             }
         }
-    }
-
-    auto SDL_GPUContext::EndFrame() -> void
-    {
-        SEED_PROFILE_FUNCTION();
 
         if (m_gpu_swapchain_texture != nullptr)
         {
@@ -100,16 +93,23 @@ namespace seed
             SDL_DrawGPUPrimitives(render_pass, 3, 1, 0, 0);
             SDL_EndGPURenderPass(render_pass);
         }
+    }
 
-        bool is_success = SDL_SubmitGPUCommandBuffer(m_command_buffer);
-        if (!is_success)
-        {
-            SEED_LOG_ERROR("Failed to Submit Command Buffer!");
-            return;
-        }
+    auto SDL_GPUContext::EndFrame() -> void
+    {
+        SEED_PROFILE_FUNCTION();
+
+        if (m_command_buffer == nullptr) return;
+
+        const bool is_success = SDL_SubmitGPUCommandBuffer(m_command_buffer);
 
         m_command_buffer = nullptr;
         m_gpu_swapchain_texture = nullptr;
+
+        if (!is_success)
+        {
+            SEED_LOG_ERROR("Failed to Submit Command Buffer!");
+        }
     }
 
     auto SDL_GPUContext::InitPhysicalDevice() -> bool

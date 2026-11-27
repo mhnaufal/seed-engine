@@ -17,7 +17,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE CACHE BOOL "" FORCE)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_COLOR_DIAGNOSTICS ON)
 set(CMAKE_ERROR_DEPRECATED TRUE)
-# set(CMAKE_CXX_COMPILER_LAUNCHER sccache)
 
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Choose the type of build" FORCE)
@@ -74,13 +73,6 @@ endif ()
 find_package(seed REQUIRED CONFIG)
 target_link_libraries(${PROJECT_NAME} PUBLIC seed::seed)
 target_include_directories(${PROJECT_NAME} PUBLIC ${seed_INCLUDE_DIRS})
-
-# #######################
-# # glm
-# #######################
-# find_package(glm REQUIRED)
-# target_link_libraries(${PROJECT_NAME} PUBLIC glm::glm)
-# target_include_directories(${PROJECT_NAME} PUBLIC ${glm_INCLUDE_DIRS})
 
 if (WIN32)
     target_link_libraries(${PROJECT_NAME} PUBLIC wsock32 ws2_32)

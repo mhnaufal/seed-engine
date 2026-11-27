@@ -160,8 +160,8 @@ target_include_directories(
 
 target_precompile_headers(${PROJECT_NAME} PRIVATE
     <vector> <string> <memory> <functional> <filesystem>
+    <spdlog/spdlog.h> <SDL3/SDL.h> <glm/glm.hpp>
 )
-#     <spdlog/spdlog.h> <glm/glm.hpp> <SDL3/SDL.h> <imgui.h>)
 
 if (MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE

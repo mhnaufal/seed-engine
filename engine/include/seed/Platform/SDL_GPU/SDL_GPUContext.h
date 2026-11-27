@@ -36,6 +36,7 @@ namespace seed
         SDL_GPUGraphicsPipeline* m_graphic_pipeline{};
         SDL_GPUShader* m_vertex_shader{};
         SDL_GPUShader* m_fragment_shader{};
+
         // SDL_GPUTransferBufferCreateInfo m_transfer_buffer_info{};
         // SDL_GPUTransferBuffer* m_transfer_buffer{};
         // SDL_GPUCopyPass* m_copy_pass{};

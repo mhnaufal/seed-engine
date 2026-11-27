@@ -1,4 +1,6 @@
+#ifndef MINIAUDIO_IMPLEMENTATION
 #define MINIAUDIO_IMPLEMENTATION
+#endif
 
 #include <Application.h>
 #include <Core/Definitions.h>
@@ -24,9 +26,6 @@ namespace seed
 
         SEED_LOG_INFO("Starting Application...");
         Logger::set_log_level(SPD_LOG_LEVEL::VERBOSE);
-        // Logger::set_log_level(SPD_LOG_LEVEL::DEBUG);
-        // Logger::set_log_level(seed::SPD_LOG_LEVEL::INFO);
-        // Logger::set_log_level(seed::SPD_LOG_LEVEL::FATAL_ERROR);
 
         s_instance = this;
 
@@ -65,35 +64,32 @@ namespace seed
             SEED_PROFILE_SCOPE("Main Loop");
 
             //* Handle Delta time & FPS
-            // TODO: add constant when doing movement multiplied with delta time
             const auto current_time = SDL_GetTicksNS();
+
+            m_window->OnUpdate();
 
             if (!m_is_minimized)
             {
                 SEED_PROFILE_SCOPE("LayerStack OnUpdate");
 
-                if (!m_is_minimized)
+                const auto& graphic_context = m_window->GetGraphicContext();
+                graphic_context->BeginFrame();
+
+                for (const auto& layer : m_layer_stack)
                 {
-                    const auto& graphic_context = m_window->GetGraphicContext();
-                    graphic_context->BeginFrame();
-
-                    for (const auto& layer : m_layer_stack)
-                    {
-                        layer->OnUpdate(m_delta_timestep);
-                    }
-
-                    ImGuiLayer::Begin();
-                    for (Layer* layer : m_layer_stack)
-                    {
-                        SEED_PROFILE_SCOPE("LayerStack OnImGuiRender & Window Update");
-                        layer->OnImGuiRender(m_fps);
-                    }
-                    m_window->OnUpdate();
-
-                    ImGuiLayer::End();
-
-                    graphic_context->EndFrame();
+                    layer->OnUpdate(m_delta_timestep);
                 }
+
+                ImGuiLayer::Begin();
+                for (Layer* layer : m_layer_stack)
+                {
+                    SEED_PROFILE_SCOPE("LayerStack OnImGuiRender & Window Update");
+                    layer->OnImGuiRender(m_fps);
+                }
+
+                ImGuiLayer::End();
+
+                graphic_context->EndFrame();
             }
 
             //* Handle Delta time & FPS
@@ -103,17 +99,6 @@ namespace seed
             {
                 m_fps = 1.0f / static_cast<float>(m_delta_timestep);
             }
-
-            // /*
-            // if (m_delta_timestep < TARGET_FRAME_TIME)
-            // {
-            //     m_time_to_wait = TARGET_FRAME_TIME - m_delta_timestep;
-            // }
-            // if (m_time_to_wait > 0.0f)
-            // {
-            //     // SDL_DelayPrecise(static_cast<Uint64>(m_time_to_wait));
-            // }
-            // */
         }
     }
 
@@ -121,7 +106,7 @@ namespace seed
     {
         SEED_PROFILE_FUNCTION();
 
-        // NOTE: ON or OFF the events
+        /// NOTE: ON or OFF the events
         // SEED_LOG_DEBUG("{}", e.ToString());
 
         EventDispatcher dispatcher(e);
